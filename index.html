@@ -3,211 +3,149 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- 캐시 무효화 메타 태그 -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>포켓 에테르 제작소</title>
-    <link rel="stylesheet" href="style.css?v=3">
+    <title>포켓 에테르 공방</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <!-- 스타일시트 분리 및 캐시 무효화 쿼리 -->
+    <link rel="stylesheet" href="style.css?v=1.0.2">
+    <link rel="stylesheet" href="pixel-art.css?v=1.0.2">
 </head>
 <body>
     <div id="game-container">
         <header id="top-bar">
-            <div class="top-title">포켓 에테르 제작소</div>
-            <div class="top-stats">
-                <div class="stat-box" id="debt-box">남은 빚: <span id="debt-count">100</span></div>
-                <div class="stat-box">보유 다이아: <span id="dia-count">0</span></div>
-                <div class="stat-box">도감: <span id="codex-count">4</span>/<span id="codex-total">24</span></div>
+            <div class="stat-box">
+                <span class="pixel-icon icon-dia"></span>
+                <span id="dia-count">0</span> / 1억
             </div>
+            <div class="stat-box">
+                도감: <span id="dex-count">4</span> / <span id="dex-total">0</span>
+            </div>
+            <button id="btn-reset" class="pixel-btn small">초기화</button>
         </header>
 
-        <main id="screen-area">
-            <!-- 탭 1: 원소 채집 -->
+        <main id="main-screen">
+            <!-- 1. 채집 탭 -->
             <section id="tab-gather" class="tab-content active">
-                <h2 class="section-title">원소의 솥 (기본 확률 <span id="gather-rate-text">10</span>%)</h2>
-                <div class="pot-grid">
-                    <div class="pot-card" onclick="gatherElement('water', event)">
-                        <svg class="pot-svg water" viewBox="0 0 100 100">
-                            <ellipse cx="50" cy="24" rx="28" ry="6" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
-                            <path d="M 22 24 C 12 45, 16 78, 50 82 C 84 78, 88 45, 78 24 Z" fill="#0f172a" stroke="#475569" stroke-width="3"/>
-                            <path d="M 18 38 C 6 38, 6 54, 18 54" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
-                            <path d="M 82 38 C 94 38, 94 54, 82 54" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
-                            <path d="M 32 80 L 26 94 M 68 80 L 74 94" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
-                            <ellipse cx="50" cy="24" rx="23" ry="4" fill="#0284c7"/>
-                            <circle cx="44" cy="14" r="3" fill="#38bdf8"/>
-                            <circle cx="57" cy="11" r="2" fill="#7dd3fc"/>
-                        </svg>
+                <div class="section-title">포켓 에테르 공방 - 원소의 솥</div>
+                <div id="gather-grid">
+                    <div class="pot-card" data-element="water">
+                        <div class="pixel-pot pot-water"></div>
                         <div class="pot-name">물의 솥</div>
-                        <div class="pot-stock">보유: <span id="stock-water">0</span></div>
+                        <div class="pot-count">보유: <span id="cnt-water">0</span></div>
+                        <div class="pot-golem" id="golem-water">골렘 Lv.0</div>
                     </div>
-
-                    <div class="pot-card" onclick="gatherElement('fire', event)">
-                        <svg class="pot-svg fire" viewBox="0 0 100 100">
-                            <ellipse cx="50" cy="24" rx="28" ry="6" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
-                            <path d="M 22 24 C 12 45, 16 78, 50 82 C 84 78, 88 45, 78 24 Z" fill="#0f172a" stroke="#475569" stroke-width="3"/>
-                            <path d="M 18 38 C 6 38, 6 54, 18 54" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
-                            <path d="M 82 38 C 94 38, 94 54, 82 54" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
-                            <path d="M 32 80 L 26 94 M 68 80 L 74 94" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
-                            <ellipse cx="50" cy="24" rx="23" ry="4" fill="#dc2626"/>
-                            <circle cx="45" cy="14" r="3" fill="#f87171"/>
-                            <circle cx="56" cy="10" r="2.5" fill="#fbbf24"/>
-                        </svg>
+                    <div class="pot-card" data-element="fire">
+                        <div class="pixel-pot pot-fire"></div>
                         <div class="pot-name">불의 솥</div>
-                        <div class="pot-stock">보유: <span id="stock-fire">0</span></div>
+                        <div class="pot-count">보유: <span id="cnt-fire">0</span></div>
+                        <div class="pot-golem" id="golem-fire">골렘 Lv.0</div>
                     </div>
-
-                    <div class="pot-card" onclick="gatherElement('earth', event)">
-                        <svg class="pot-svg earth" viewBox="0 0 100 100">
-                            <ellipse cx="50" cy="24" rx="28" ry="6" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
-                            <path d="M 22 24 C 12 45, 16 78, 50 82 C 84 78, 88 45, 78 24 Z" fill="#0f172a" stroke="#475569" stroke-width="3"/>
-                            <path d="M 18 38 C 6 38, 6 54, 18 54" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
-                            <path d="M 82 38 C 94 38, 94 54, 82 54" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
-                            <path d="M 32 80 L 26 94 M 68 80 L 74 94" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
-                            <ellipse cx="50" cy="24" rx="23" ry="4" fill="#65a30d"/>
-                            <circle cx="43" cy="14" r="3" fill="#a3e635"/>
-                            <circle cx="55" cy="11" r="2" fill="#bef264"/>
-                        </svg>
+                    <div class="pot-card" data-element="earth">
+                        <div class="pixel-pot pot-earth"></div>
                         <div class="pot-name">흙의 솥</div>
-                        <div class="pot-stock">보유: <span id="stock-earth">0</span></div>
+                        <div class="pot-count">보유: <span id="cnt-earth">0</span></div>
+                        <div class="pot-golem" id="golem-earth">골렘 Lv.0</div>
                     </div>
-
-                    <div class="pot-card" onclick="gatherElement('air', event)">
-                        <svg class="pot-svg air" viewBox="0 0 100 100">
-                            <ellipse cx="50" cy="24" rx="28" ry="6" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
-                            <path d="M 22 24 C 12 45, 16 78, 50 82 C 84 78, 88 45, 78 24 Z" fill="#0f172a" stroke="#475569" stroke-width="3"/>
-                            <path d="M 18 38 C 6 38, 6 54, 18 54" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
-                            <path d="M 82 38 C 94 38, 94 54, 82 54" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
-                            <path d="M 32 80 L 26 94 M 68 80 L 74 94" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
-                            <ellipse cx="50" cy="24" rx="23" ry="4" fill="#94a3b8"/>
-                            <circle cx="45" cy="14" r="3" fill="#e2e8f0"/>
-                            <circle cx="56" cy="11" r="2" fill="#f8fafc"/>
-                        </svg>
+                    <div class="pot-card" data-element="air">
+                        <div class="pixel-pot pot-air"></div>
                         <div class="pot-name">공기의 솥</div>
-                        <div class="pot-stock">보유: <span id="stock-air">0</span></div>
+                        <div class="pot-count">보유: <span id="cnt-air">0</span></div>
+                        <div class="pot-golem" id="golem-air">골렘 Lv.0</div>
                     </div>
                 </div>
-                <div id="gather-log" class="log-box">원소의 솥을 터치하여 재료를 모으세요.</div>
+                <div id="gather-log" class="log-box">솥을 터치하여 10% 확률로 원소를 채집하세요.</div>
             </section>
 
-            <!-- 탭 2: 조합장 -->
+            <!-- 2. 연금술 조합 탭 -->
             <section id="tab-craft" class="tab-content">
-                <h2 class="section-title">연금술 조합장</h2>
+                <div class="section-title">대연금술 솥</div>
                 
-                <div class="fire-control-panel">
-                    <div class="fire-status">현재 화력: <span id="fire-level-text">꺼짐 (없음)</span></div>
-                    <div class="fire-gauge-bg">
-                        <div id="fire-gauge-bar"></div>
+                <div id="fire-control-box">
+                    <div class="fire-header">
+                        <span>화력 상태: <strong id="fire-level-text">꺼짐 (없음)</strong></span>
+                        <span id="spirit-status">불의 정령: Lv.0</span>
                     </div>
-                    <button id="btn-stoke-fire" onclick="stokeFire(event)">풀무질하기 (화력 상승)</button>
+                    <div class="fire-bar-bg">
+                        <div id="fire-bar-fill"></div>
+                        <div class="fire-marker" style="left: 25%;">약</div>
+                        <div class="fire-marker" style="left: 55%;">중</div>
+                        <div class="fire-marker" style="left: 85%;">강</div>
+                    </div>
+                    <div class="fire-buttons">
+                        <button id="btn-stoke" class="pixel-btn fire-btn">부채질 (+화력)</button>
+                        <button id="btn-cool" class="pixel-btn water-btn">식히기 (-화력)</button>
+                    </div>
                 </div>
 
-                <div class="cauldron-area">
-                    <div class="big-cauldron-wrapper">
-                        <svg class="pot-svg master" viewBox="0 0 100 100">
-                            <ellipse cx="50" cy="24" rx="28" ry="6" fill="#1e293b" stroke="#a855f7" stroke-width="3"/>
-                            <path d="M 22 24 C 12 45, 16 78, 50 82 C 84 78, 88 45, 78 24 Z" fill="#1e1b4b" stroke="#7e22ce" stroke-width="3"/>
-                            <path d="M 18 38 C 6 38, 6 54, 18 54" fill="none" stroke="#9333ea" stroke-width="4" stroke-linecap="round"/>
-                            <path d="M 82 38 C 94 38, 94 54, 82 54" fill="none" stroke="#9333ea" stroke-width="4" stroke-linecap="round"/>
-                            <path d="M 32 80 L 26 94 M 68 80 L 74 94" stroke="#4c1d95" stroke-width="5" stroke-linecap="round"/>
-                            <ellipse cx="50" cy="24" rx="23" ry="4" fill="#a855f7"/>
-                            <circle cx="44" cy="13" r="3" fill="#d8b4fe"/>
-                            <circle cx="57" cy="10" r="2.5" fill="#f3e8ff"/>
-                        </svg>
+                <div id="cauldron-area">
+                    <div id="big-cauldron" class="fire-0"></div>
+                    <div id="selected-slots">
+                        <div class="slot" data-slot="0">빈 슬롯</div>
+                        <div class="slot" data-slot="1">빈 슬롯</div>
+                        <div class="slot" data-slot="2">빈 슬롯</div>
                     </div>
-                    <div id="cauldron-slots">
-                        <div class="slot" id="slot-0" onclick="removeSlot(0)">빈 슬롯</div>
-                        <div class="slot" id="slot-1" onclick="removeSlot(1)">빈 슬롯</div>
-                        <div class="slot" id="slot-2" onclick="removeSlot(2)">빈 슬롯</div>
+                    <div class="craft-actions">
+                        <button id="btn-brew" class="pixel-btn action-btn">연성 시작</button>
+                        <button id="btn-clear-slots" class="pixel-btn">비우기</button>
                     </div>
-                    <button id="btn-brew" onclick="brewItems(event)">연금술 조합 실행</button>
                 </div>
 
-                <h3 class="sub-title">조합 가능 재료 (터치하여 솥에 투입)</h3>
-                <div id="craft-inventory" class="inventory-list"></div>
-                <div id="craft-log" class="log-box">재료 2~3개를 넣고 조합을 실행하세요.</div>
+                <div class="sub-title">재료 선택 (2~3개 투입)</div>
+                <div id="craft-inventory" class="item-grid"></div>
             </section>
 
-            <!-- 탭 3: 손님 접대 및 빚 상환 -->
+            <!-- 3. 손님 접대 탭 -->
             <section id="tab-shop" class="tab-content">
-                <h2 class="section-title">공방 의뢰소</h2>
-                
-                <div id="debt-panel" class="card-box debt-card">
-                    <div class="debt-header">공방 개업 대출금 상환</div>
-                    <div class="debt-desc">남은 빚 <span id="panel-debt-count">100</span> 다이아를 청산해야 억만장자 엔딩 조건이 열립니다.</div>
-                    <button id="btn-pay-debt" onclick="payDebt(event)">보유 다이아로 빚 갚기</button>
+                <div class="section-title">공방 의뢰인</div>
+                <div id="customer-box">
+                    <div id="customer-sprite" class="pixel-customer"></div>
+                    <div id="customer-dialog">의뢰인을 기다리는 중...</div>
+                    <div id="customer-req">요구 아이템: 없음</div>
+                    <div id="customer-reward">보상: 0 다이아</div>
+                    <button id="btn-serve" class="pixel-btn action-btn" disabled>물건 대령하기</button>
                 </div>
-
-                <div id="customer-card" class="card-box">
-                    <div class="customer-title" id="customer-name">손님 대기 중</div>
-                    <div class="customer-req">요구 물질: <strong id="customer-req-item">-</strong></div>
-                    <div class="customer-reward">보상: <span id="customer-reward-dia">0</span> 다이아</div>
-                    <button id="btn-deliver" onclick="deliverOrder(event)">물건 대령하기</button>
-                </div>
-
-                <h3 class="sub-title">공방 보관함 (부산물은 조합에 사용할 수 없습니다)</h3>
-                <div id="shop-inventory" class="inventory-list"></div>
+                <div class="sub-title">실패작 처분함 (터치하여 1 다이아 획득)</div>
+                <div id="shop-inventory" class="item-grid"></div>
             </section>
-            정령 및 골렘 계약
 
+            <!-- 4. 정령/골렘 상점 탭 -->
+            <section id="tab-upgrade" class="tab-content">
+                <div class="section-title">정령과 골렘 계약</div>
+                <div id="upgrade-list"></div>
+            </section>
 
+            <!-- 5. 물질 도감 탭 -->
+            <section id="tab-dex" class="tab-content">
+                <div class="section-title">에테르 물질 도감</div>
+                <div id="dex-list" class="dex-grid"></div>
+            </section>
+        </main>
 
-꼬마 골렘 (Lv.0)
-일정 주기마다 4대 기본 원소를 자동으로 채집합니다.
+        <nav id="bottom-nav">
+            <button class="nav-btn active" data-target="tab-gather">채집</button>
+            <button class="nav-btn" data-target="tab-craft">조합</button>
+            <button class="nav-btn" data-target="tab-shop">손님</button>
+            <button class="nav-btn" data-target="tab-upgrade">자동화</button>
+            <button class="nav-btn" data-target="tab-dex">도감</button>
+        </nav>
 
-계약 (50)
+        <div id="modal-overlay" class="hidden">
+            <div id="modal-box">
+                <h2 id="modal-title">알림</h2>
+                <p id="modal-desc">내용</p>
+                <button id="btn-modal-close" class="pixel-btn action-btn">확인</button>
+            </div>
+        </div>
+    </div>
 
-
-
-불의 정령 (Lv.0)
-조합장 화로가 식는 속도를 크게 늦춥니다.
-
-계약 (100)
-
-
-
-바람의 실프 (Lv.0)
-한 번 풀무질할 때 오르는 화력 효율을 높입니다.
-
-계약 (120)
-
-마법 물건 진열대
-
-
-
-행운의 클로버 부적 (Lv.0)
-원소의 솥 직접 터치 시 채집 성공 확률 +3% 증가
-
-구매 (80)
-
-
-
-황금 감정 저울 (Lv.0)
-손님 의뢰 완료 시 다이아 보상 +25% 증가
-
-구매 (150)
-
-
-
-현자의 모래시계 (Lv.0)
-꼬마 골렘의 자동 채집 작업 주기를 단축합니다.
-
-구매 (250)
-
-
-
-마력 증폭 수정구 (Lv.0)
-연금술 조합 성공 시 결과물을 2배로 얻을 확률 +5%
-
-구매 (300)
-
-시스템 관리
-데이터 초기화
-연금술 물질 도감
-
-원소채집
-조합장
-손님접대
-공방상점
-물질도감
-엔딩 달성
-설명
-공방으로 돌아가기
+    <!-- 모듈화된 스크립트 순서대로 로드 (캐시 무효화 쿼리 포함) -->
+    <script src="items.js?v=1.0.2"></script>
+    <script src="recipes.js?v=1.0.2"></script>
+    <script src="state.js?v=1.0.2"></script>
+    <script src="ui.js?v=1.0.2"></script>
+    <script src="main.js?v=1.0.2"></script>
+</body>
+</html>
