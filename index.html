@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>포켓 에테르 제작소</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
     <div id="game-container">
@@ -13,63 +16,89 @@
             <div class="top-stats">
                 <div class="stat-box" id="debt-box">남은 빚: <span id="debt-count">100</span></div>
                 <div class="stat-box">보유 다이아: <span id="dia-count">0</span></div>
-                <div class="stat-box">도감: <span id="codex-count">4</span>/<span id="codex-total">14</span></div>
+                <div class="stat-box">도감: <span id="codex-count">4</span>/<span id="codex-total">24</span></div>
             </div>
         </header>
 
         <main id="screen-area">
             <!-- 탭 1: 원소 채집 -->
             <section id="tab-gather" class="tab-content active">
-                <h2 class="section-title">원소의 솥 (채집 확률 10%)</h2>
+                <h2 class="section-title">원소의 솥 (기본 확률 <span id="gather-rate-text">10</span>%)</h2>
                 <div class="pot-grid">
-                    <button class="element-pot water" onclick="gatherElement('water')">
-                        <div class="pot-badge">수</div>
+                    <div class="pot-card" onclick="gatherElement('water', event)">
+                        <div class="cauldron-graphic water">
+                            <div class="c-rim"></div>
+                            <div class="c-body"><span class="c-label">수</span></div>
+                            <div class="c-legs"><span></span><span></span></div>
+                        </div>
                         <div class="pot-name">물의 솥</div>
                         <div class="pot-stock">보유: <span id="stock-water">0</span></div>
-                    </button>
-                    <button class="element-pot fire" onclick="gatherElement('fire')">
-                        <div class="pot-badge">화</div>
+                    </div>
+
+                    <div class="pot-card" onclick="gatherElement('fire', event)">
+                        <div class="cauldron-graphic fire">
+                            <div class="c-rim"></div>
+                            <div class="c-body"><span class="c-label">화</span></div>
+                            <div class="c-legs"><span></span><span></span></div>
+                        </div>
                         <div class="pot-name">불의 솥</div>
                         <div class="pot-stock">보유: <span id="stock-fire">0</span></div>
-                    </button>
-                    <button class="element-pot earth" onclick="gatherElement('earth')">
-                        <div class="pot-badge">토</div>
+                    </div>
+
+                    <div class="pot-card" onclick="gatherElement('earth', event)">
+                        <div class="cauldron-graphic earth">
+                            <div class="c-rim"></div>
+                            <div class="c-body"><span class="c-label">토</span></div>
+                            <div class="c-legs"><span></span><span></span></div>
+                        </div>
                         <div class="pot-name">흙의 솥</div>
                         <div class="pot-stock">보유: <span id="stock-earth">0</span></div>
-                    </button>
-                    <button class="element-pot air" onclick="gatherElement('air')">
-                        <div class="pot-badge">풍</div>
+                    </div>
+
+                    <div class="pot-card" onclick="gatherElement('air', event)">
+                        <div class="cauldron-graphic air">
+                            <div class="c-rim"></div>
+                            <div class="c-body"><span class="c-label">풍</span></div>
+                            <div class="c-legs"><span></span><span></span></div>
+                        </div>
                         <div class="pot-name">공기의 솥</div>
                         <div class="pot-stock">보유: <span id="stock-air">0</span></div>
-                    </button>
+                    </div>
                 </div>
-                <div id="gather-log" class="log-box">각 원소의 솥을 터치하여 재료를 모으세요.</div>
+                <div id="gather-log" class="log-box">원소의 솥을 터치하여 재료를 모으세요.</div>
             </section>
 
-            <!-- 탭 2: 대연금술 솥 (조합) -->
+            <!-- 탭 2: 조합장 -->
             <section id="tab-craft" class="tab-content">
-                <h2 class="section-title">대연금술의 솥</h2>
+                <h2 class="section-title">연금술 조합장</h2>
                 
                 <div class="fire-control-panel">
                     <div class="fire-status">현재 화력: <span id="fire-level-text">꺼짐 (없음)</span></div>
                     <div class="fire-gauge-bg">
                         <div id="fire-gauge-bar"></div>
                     </div>
-                    <button id="btn-stoke-fire" onclick="stokeFire()">풀무질하기 (화력 상승)</button>
+                    <button id="btn-stoke-fire" onclick="stokeFire(event)">풀무질하기 (화력 상승)</button>
                 </div>
 
                 <div class="cauldron-area">
+                    <div class="big-cauldron-wrapper">
+                        <div class="cauldron-graphic master">
+                            <div class="c-rim"></div>
+                            <div class="c-body"><span class="c-label">연성</span></div>
+                            <div class="c-legs"><span></span><span></span></div>
+                        </div>
+                    </div>
                     <div id="cauldron-slots">
                         <div class="slot" id="slot-0" onclick="removeSlot(0)">빈 슬롯</div>
                         <div class="slot" id="slot-1" onclick="removeSlot(1)">빈 슬롯</div>
                         <div class="slot" id="slot-2" onclick="removeSlot(2)">빈 슬롯</div>
                     </div>
-                    <button id="btn-brew" onclick="brewItems()">연금술 조합 실행</button>
+                    <button id="btn-brew" onclick="brewItems(event)">연금술 조합 실행</button>
                 </div>
 
                 <h3 class="sub-title">조합 가능 재료 (터치하여 솥에 투입)</h3>
                 <div id="craft-inventory" class="inventory-list"></div>
-                <div id="craft-log" class="log-box">재료 2~3개와 화력을 맞춘 뒤 조합을 실행하세요.</div>
+                <div id="craft-log" class="log-box">재료 2~3개를 넣고 조합을 실행하세요.</div>
             </section>
 
             <!-- 탭 3: 손님 접대 및 빚 상환 -->
@@ -78,81 +107,71 @@
                 
                 <div id="debt-panel" class="card-box debt-card">
                     <div class="debt-header">공방 개업 대출금 상환</div>
-                    <div class="debt-desc">남은 빚 <span id="panel-debt-count">100</span> 다이아를 갚아야 억만장자 도전을 시작할 수 있습니다.</div>
-                    <button id="btn-pay-debt" onclick="payDebt()">보유 다이아로 빚 갚기</button>
+                    <div class="debt-desc">남은 빚 <span id="panel-debt-count">100</span> 다이아를 청산해야 억만장자 엔딩 조건이 열립니다.</div>
+                    <button id="btn-pay-debt" onclick="payDebt(event)">보유 다이아로 빚 갚기</button>
                 </div>
 
                 <div id="customer-card" class="card-box">
                     <div class="customer-title" id="customer-name">손님 대기 중</div>
                     <div class="customer-req">요구 물질: <strong id="customer-req-item">-</strong></div>
                     <div class="customer-reward">보상: <span id="customer-reward-dia">0</span> 다이아</div>
-                    <button id="btn-deliver" onclick="deliverOrder()">물건 대령하기</button>
+                    <button id="btn-deliver" onclick="deliverOrder(event)">물건 대령하기</button>
                 </div>
 
-                <h3 class="sub-title">보관함 (실패작은 조합에 쓸 수 없습니다)</h3>
+                <h3 class="sub-title">공방 보관함 (부산물은 조합에 사용할 수 없습니다)</h3>
                 <div id="shop-inventory" class="inventory-list"></div>
             </section>
 
-            <!-- 탭 4: 자동화 상점 -->
+            <!-- 탭 4: 공방 상점 (정령 및 골렘 계약 + 마법 물건) -->
             <section id="tab-upgrade" class="tab-content">
                 <h2 class="section-title">정령 및 골렘 계약</h2>
                 <div class="upgrade-list">
                     <div class="upgrade-item">
                         <div class="upg-info">
                             <div class="upg-name">꼬마 골렘 (Lv.<span id="lv-golem">0</span>)</div>
-                            <div class="upg-desc">1초마다 4대 기본 원소를 자동으로 채집합니다.</div>
+                            <div class="upg-desc">일정 주기마다 4대 기본 원소를 자동으로 채집합니다.</div>
                         </div>
-                        <button class="upg-btn" onclick="buyUpgrade('golem')">고용 (<span id="cost-golem">50</span>)</button>
+                        <button class="upg-btn" onclick="buyUpgrade('golem', event)">계약 (<span id="cost-golem">50</span>)</button>
                     </div>
                     <div class="upgrade-item">
                         <div class="upg-info">
                             <div class="upg-name">불의 정령 (Lv.<span id="lv-spirit">0</span>)</div>
-                            <div class="upg-desc">대연금술 솥의 화력이 식는 속도를 늦춥니다.</div>
+                            <div class="upg-desc">조합장 화로가 식는 속도를 크게 늦춥니다.</div>
                         </div>
-                        <button class="upg-btn" onclick="buyUpgrade('spirit')">계약 (<span id="cost-spirit">100</span>)</button>
+                        <button class="upg-btn" onclick="buyUpgrade('spirit', event)">계약 (<span id="cost-spirit">100</span>)</button>
                     </div>
                     <div class="upgrade-item">
                         <div class="upg-info">
-                            <div class="upg-name">황금 저울 (Lv.<span id="lv-scale">0</span>)</div>
-                            <div class="upg-desc">손님 의뢰 완료 시 받는 다이아 보상을 늘립니다.</div>
+                            <div class="upg-name">바람의 실프 (Lv.<span id="lv-sylph">0</span>)</div>
+                            <div class="upg-desc">한 번 풀무질할 때 오르는 화력 효율을 높입니다.</div>
                         </div>
-                        <button class="upg-btn" onclick="buyUpgrade('scale')">강화 (<span id="cost-scale">200</span>)</button>
+                        <button class="upg-btn" onclick="buyUpgrade('sylph', event)">계약 (<span id="cost-sylph">120</span>)</button>
                     </div>
                 </div>
 
-                <h3 class="sub-title">시스템 관리</h3>
-                <button id="btn-reset" class="danger-btn" onclick="resetGame()">데이터 초기화</button>
-            </section>
-
-            <!-- 탭 5: 물질 도감 -->
-            <section id="tab-codex" class="tab-content">
-                <h2 class="section-title">연금술 물질 도감</h2>
-                <div id="codex-list" class="codex-grid"></div>
-            </section>
-        </main>
-
-        <!-- 하단 내비게이션 -->
-        <nav id="bottom-nav">
-            <button class="nav-btn active" onclick="switchTab('gather', this)">원소채집</button>
-            <button class="nav-btn" onclick="switchTab('craft', this)">연금솥</button>
-            <button class="nav-btn" onclick="switchTab('shop', this)">손님접대</button>
-            <button class="nav-btn" onclick="switchTab('upgrade', this)">자동화</button>
-            <button class="nav-btn" onclick="switchTab('codex', this)">물질도감</button>
-        </nav>
-
-        <!-- 엔딩 모달 -->
-        <div id="ending-modal" class="hidden">
-            <div class="modal-content">
-                <h2 id="ending-title">엔딩 달성</h2>
-                <p id="ending-desc">설명</p>
-                <button onclick="closeEnding()">공방으로 돌아가기</button>
-            </div>
-        </div>
-    </div>
-
-    <script src="data.js"></script>
-    <script src="state.js"></script>
-    <script src="logic.js"></script>
-    <script src="ui.js"></script>
-</body>
-</html>
+                <h2 class="section-title" style="margin-top: 20px;">마법 물건 진열대</h2>
+                <div class="upgrade-list">
+                    <div class="upgrade-item magic-item">
+                        <div class="upg-info">
+                            <div class="upg-name">행운의 클로버 부적 (Lv.<span id="lv-charm">0</span>)</div>
+                            <div class="upg-desc">원소의 솥 직접 터치 시 채집 성공 확률 +3% 증가</div>
+                        </div>
+                        <button class="upg-btn magic-btn" onclick="buyUpgrade('charm', event)">구매 (<span id="cost-charm">80</span>)</button>
+                    </div>
+                    <div class="upgrade-item magic-item">
+                        <div class="upg-info">
+                            <div class="upg-name">황금 감정 저울 (Lv.<span id="lv-scale">0</span>)</div>
+                            <div class="upg-desc">손님 의뢰 완료 시 다이아 보상 +25% 증가</div>
+                        </div>
+                        <button class="upg-btn magic-btn" onclick="buyUpgrade('scale', event)">구매 (<span id="cost-scale">150</span>)</button>
+                    </div>
+                    <div class="upgrade-item magic-item">
+                        <div class="upg-info">
+                            <div class="upg-name">현자의 모래시계 (Lv.<span id="lv-hourglass">0</span>)</div>
+                            <div class="upg-desc">꼬마 골렘의 자동 채집 작업 주기를 단축합니다.</div>
+                        </div>
+                        <button class="upg-btn magic-btn" onclick="buyUpgrade('hourglass', event)">구매 (<span id="cost-hourglass">250</span>)</button>
+                    </div>
+                    <div class="upgrade-item magic-item">
+                        <div class="upg-info">
+                            <div class="upg-name">마력 증폭 수정구 (Lv.<span id="lv-crystal">0</span>)</div>
