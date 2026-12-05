@@ -1,52 +1,37 @@
 document.addEventListener('DOMContentLoaded', () => {
   loadGame();
 
-  // 상단 다이아 아이콘 및 4대 원소 솥 렌더링
-  const diamondCanvas = document.getElementById('icon-diamond');
-  if (diamondCanvas) {
-    const ctx = diamondCanvas.getContext('2d');
-    drawMatrix(ctx, ITEM_SPRITES.diamond, 1, 2, 2);
-  }
+  const dCanvas = document.getElementById('icon-diamond');
+  if (dCanvas) drawMatrix(dCanvas.getContext('2d'), ITEM_SPRITES.diamond, 1, 2, 2);
 
-  ['water', 'fire', 'earth', 'air'].forEach(el => {
-    renderGatherPot(`canvas-pot-${el}`, el);
-  });
+  ['water', 'fire', 'earth', 'air'].forEach(el => renderGatherPot(`canvas-pot-${el}`, el));
 
-  // 하단 탭 전환
   const navBtns = document.querySelectorAll('.nav-btn');
   const tabContents = document.querySelectorAll('.tab-content');
-
   navBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       navBtns.forEach(b => b.classList.remove('active'));
       tabContents.forEach(t => t.classList.remove('active'));
-
       btn.classList.add('active');
-      const targetId = btn.getAttribute('data-target');
-      document.getElementById(targetId).classList.add('active');
+      document.getElementById(btn.getAttribute('data-target')).classList.add('active');
       refreshAllUI();
     });
   });
 
-  // 원소 채집 버튼
   document.querySelectorAll('.gather-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const el = btn.getAttribute('data-element');
       const res = gatherElement(el, false);
       const logBox = document.getElementById('gather-log');
       const elName = ITEMS_DATA[el].name;
-      if (res.success) {
-        logBox.textContent = `[${elName}] 원소를 1개 획득했습니다!`;
-        logBox.style.color = '#ffd166';
-      } else {
-        logBox.textContent = `${elName}의 솥을 휘저었지만 아무것도 건지지 못했습니다.`;
-        logBox.style.color = '#b8b0c8';
-      }
+      logBox.textContent = res.success
+        ? `[${elName}] 원소를 1개 획득했습니다!`
+        : `${elName}의 솥을 휘저었지만 아무것도 건지지 못했습니다.`;
+      logBox.style.color = res.success ? '#ffd166' : '#b8b0c8';
       refreshAllUI();
     });
   });
 
-  // 불 조절 버튼
   document.getElementById('btn-fire-stoke').addEventListener('click', () => {
     GameState.fireTemp = Math.min(100, GameState.fireTemp + 22);
     updateCauldronUI();
@@ -57,17 +42,13 @@ document.addEventListener('DOMContentLoaded', () => {
     updateCauldronUI();
   });
 
-  // 연금술 슬롯 터치 (재료 회수)
   document.querySelectorAll('.ing-slot').forEach(slotEl => {
     slotEl.addEventListener('click', () => {
       const idx = parseInt(slotEl.getAttribute('data-slot'), 10);
-      if (removeIngredientFromSlot(idx)) {
-        refreshAllUI();
-      }
+      if (removeIngredientFromSlot(idx)) refreshAllUI();
     });
   });
 
-  // 연금술 조합 및 비우기 버튼
   document.getElementById('btn-brew').addEventListener('click', () => {
     const result = executeAlchemy();
     const logEl = document.getElementById('alchemy-log');
@@ -81,7 +62,6 @@ document.addEventListener('DOMContentLoaded', () => {
     refreshAllUI();
   });
 
-  // 엔딩 모달 닫기
   document.getElementById('btn-close-ending').addEventListener('click', () => {
     document.getElementById('ending-modal').classList.add('hidden');
   });
@@ -93,12 +73,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const canvas = document.getElementById('ending-canvas');
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const matrix = ITEM_SPRITES[endingObj.sprite] || ITEM_SPRITES.philosopher;
-    drawMatrix(ctx, matrix, 8, 0, 0);
+    drawMatrix(ctx, ITEM_SPRITES[endingObj.sprite] || ITEM_SPRITES.philosopher, 8, 0, 0);
     modal.classList.remove('hidden');
   };
 
-  // 메인 게임 루프 (250ms 간격)
   setInterval(() => {
     gameTick();
     updateCauldronUI();
@@ -132,16 +110,14 @@ function updateCauldronUI() {
 
   const fillEl = document.getElementById('fire-gauge-fill');
   fillEl.style.width = `${GameState.fireTemp}%`;
-  const barColors = ['#554869', '#e63946', '#f77f00', '#fcbf49'];
-  fillEl.style.backgroundColor = barColors[level];
+  fillEl.style.backgroundColor = ['#554869', '#e63946', '#f77f00', '#fcbf49'][level];
 
   const hasIng = GameState.cauldronSlots.some(s => s !== null);
-  const canvas = document.getElementById('main-cauldron-canvas');
-  renderMainCauldron(canvas, level, hasIng, GameState.animTick);
+  renderMainCauldron(document.getElementById('main-cauldron-canvas'), level, hasIng, GameState.animTick);
 }
+
 function renderAlchemySlotsAndInventory() {
-  const slotEls = document.querySelectorAll('.ing-slot');
-  slotEls.forEach((slotEl, idx) => {
+  document.querySelectorAll('.ing-slot').forEach((slotEl, idx) => {
     slotEl.innerHTML = '';
     const itemId = GameState.cauldronSlots[idx];
     if (itemId && ITEMS_DATA[itemId]) {
@@ -160,7 +136,6 @@ function renderAlchemySlotsAndInventory() {
   const invContainer = document.getElementById('alchemy-inventory');
   invContainer.innerHTML = '';
 
-  // 정상 조합 가능 재료 표시
   Object.keys(ITEMS_DATA).forEach(itemId => {
     const count = GameState.inventory[itemId] || 0;
     if (count > 0) {
@@ -168,34 +143,26 @@ function renderAlchemySlotsAndInventory() {
       const div = document.createElement('div');
       div.className = 'inv-item';
       div.appendChild(createItemCanvas(item.sprite, 24));
-
       const nameSpan = document.createElement('span');
       nameSpan.textContent = `${item.name} (${count})`;
       div.appendChild(nameSpan);
-
       div.addEventListener('click', () => {
-        if (addIngredientToSlot(itemId)) {
-          refreshAllUI();
-        }
+        if (addIngredientToSlot(itemId)) refreshAllUI();
       });
       invContainer.appendChild(div);
     }
   });
 
-  // 실패작 표시 (조합 불가, 클릭 시 소액 처분)
   GameState.trashItems.forEach(trash => {
     const div = document.createElement('div');
     div.className = 'inv-item trash-item';
     div.appendChild(createItemCanvas('trash', 24));
-
     const nameSpan = document.createElement('span');
     nameSpan.textContent = `${trash.name} [조합불가/처분 +${trash.price}]`;
     div.appendChild(nameSpan);
-
     div.addEventListener('click', () => {
       if (sellTrash(trash.uid)) {
-        const logEl = document.getElementById('alchemy-log');
-        logEl.textContent = `[${trash.name}]을(를) 처분하여 ${trash.price} 다이아를 얻었습니다.`;
+        document.getElementById('alchemy-log').textContent = `[${trash.name}] 처분 (+${trash.price} 다이아)`;
         refreshAllUI();
       }
     });
@@ -210,28 +177,17 @@ function renderCustomers() {
   GameState.customers.forEach(order => {
     const item = ITEMS_DATA[order.itemId];
     if (!item) return;
-
     const have = GameState.inventory[order.itemId] || 0;
     const canDeliver = have >= order.qty;
 
     const row = document.createElement('div');
     row.className = 'card-row';
-
     row.appendChild(createItemCanvas('customer', 36));
 
     const info = document.createElement('div');
     info.className = 'card-info';
-
-    const title = document.createElement('div');
-    title.className = 'card-title';
-    title.textContent = `주문: ${item.name} x${order.qty}`;
-
-    const desc = document.createElement('div');
-    desc.className = 'card-desc';
-    desc.textContent = `보유: ${have}개 | 보상: ${order.reward.toLocaleString()} 다이아`;
-
-    info.appendChild(title);
-    info.appendChild(desc);
+    info.innerHTML = `<div class="card-title">주문: ${item.name} x${order.qty}</div>
+                      <div class="card-desc">보유: ${have}개 | 보상: ${order.reward.toLocaleString()} 다이아</div>`;
     row.appendChild(info);
 
     const btn = document.createElement('button');
@@ -239,11 +195,8 @@ function renderCustomers() {
     btn.textContent = '납품';
     btn.disabled = !canDeliver;
     btn.style.opacity = canDeliver ? '1' : '0.5';
-
     btn.addEventListener('click', () => {
-      if (fulfillCustomer(order.uid)) {
-        refreshAllUI();
-      }
+      if (fulfillCustomer(order.uid)) refreshAllUI();
     });
 
     row.appendChild(btn);
@@ -262,22 +215,12 @@ function renderShop() {
 
     const row = document.createElement('div');
     row.className = 'card-row';
-
     row.appendChild(createItemCanvas(shopItem.sprite, 36));
 
     const info = document.createElement('div');
     info.className = 'card-info';
-
-    const title = document.createElement('div');
-    title.className = 'card-title';
-    title.textContent = `${shopItem.name} (Lv.${lvl})`;
-
-    const desc = document.createElement('div');
-    desc.className = 'card-desc';
-    desc.textContent = `${shopItem.desc} [비용: ${cost.toLocaleString()}]`;
-
-    info.appendChild(title);
-    info.appendChild(desc);
+    info.innerHTML = `<div class="card-title">${shopItem.name} (Lv.${lvl})</div>
+                      <div class="card-desc">${shopItem.desc} [비용: ${cost.toLocaleString()}]</div>`;
     row.appendChild(info);
 
     const btn = document.createElement('button');
@@ -285,11 +228,8 @@ function renderShop() {
     btn.textContent = '구매';
     btn.disabled = !canBuy;
     btn.style.opacity = canBuy ? '1' : '0.5';
-
     btn.addEventListener('click', () => {
-      if (buyUpgrade(shopItem.id)) {
-        refreshAllUI();
-      }
+      if (buyUpgrade(shopItem.id)) refreshAllUI();
     });
 
     row.appendChild(btn);
@@ -304,30 +244,17 @@ function renderDex() {
   Object.keys(ITEMS_DATA).forEach(itemId => {
     const item = ITEMS_DATA[itemId];
     const isUnlocked = GameState.discovered.includes(itemId);
-
     const card = document.createElement('div');
     card.className = isUnlocked ? 'dex-card' : 'dex-card locked';
 
     if (isUnlocked) {
       card.appendChild(createItemCanvas(item.sprite, 36));
-      const nameDiv = document.createElement('div');
-      nameDiv.style.fontWeight = 'bold';
-      nameDiv.style.color = '#ffd166';
-      nameDiv.textContent = item.name;
-
-      const descDiv = document.createElement('div');
-      descDiv.style.fontSize = '10px';
-      descDiv.textContent = item.desc;
-
-      card.appendChild(nameDiv);
-      card.appendChild(descDiv);
+      card.innerHTML += `<div style="font-weight:bold;color:#ffd166;">${item.name}</div>
+                         <div style="font-size:10px;">${item.desc}</div>`;
     } else {
       card.appendChild(createItemCanvas('stone', 36));
-      const nameDiv = document.createElement('div');
-      nameDiv.textContent = '???';
-      card.appendChild(nameDiv);
+      card.innerHTML += `<div>???</div>`;
     }
-
     container.appendChild(card);
   });
 }
