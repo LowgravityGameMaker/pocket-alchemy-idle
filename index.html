@@ -9,9 +9,8 @@
     <meta http-equiv="Expires" content="0">
     <title>포켓 에테르 공방</title>
     <link href="https://googleapis.com" rel="stylesheet">
-    <!-- 스타일시트 분리 및 캐시 무효화 쿼리 -->
-    <link rel="stylesheet" href="style.css?v=1.0.2">
-    <link rel="stylesheet" href="pixel-art.css?v=1.0.2">
+    <link rel="stylesheet" href="style.css?v=1.0.3">
+    <link rel="stylesheet" href="pixel-art.css?v=1.0.3">
 </head>
 <body>
     <div id="game-container">
@@ -32,25 +31,33 @@
                 <div class="section-title">포켓 에테르 공방 - 원소의 솥</div>
                 <div id="gather-grid">
                     <div class="pot-card" data-element="water">
-                        <div class="pixel-pot pot-water"></div>
+                        <div class="cauldron-wrap">
+                            <div class="pixel-cauldron pot-water"></div>
+                        </div>
                         <div class="pot-name">물의 솥</div>
                         <div class="pot-count">보유: <span id="cnt-water">0</span></div>
                         <div class="pot-golem" id="golem-water">골렘 Lv.0</div>
                     </div>
                     <div class="pot-card" data-element="fire">
-                        <div class="pixel-pot pot-fire"></div>
+                        <div class="cauldron-wrap">
+                            <div class="pixel-cauldron pot-fire"></div>
+                        </div>
                         <div class="pot-name">불의 솥</div>
                         <div class="pot-count">보유: <span id="cnt-fire">0</span></div>
                         <div class="pot-golem" id="golem-fire">골렘 Lv.0</div>
                     </div>
                     <div class="pot-card" data-element="earth">
-                        <div class="pixel-pot pot-earth"></div>
+                        <div class="cauldron-wrap">
+                            <div class="pixel-cauldron pot-earth"></div>
+                        </div>
                         <div class="pot-name">흙의 솥</div>
                         <div class="pot-count">보유: <span id="cnt-earth">0</span></div>
                         <div class="pot-golem" id="golem-earth">골렘 Lv.0</div>
                     </div>
                     <div class="pot-card" data-element="air">
-                        <div class="pixel-pot pot-air"></div>
+                        <div class="cauldron-wrap">
+                            <div class="pixel-cauldron pot-air"></div>
+                        </div>
                         <div class="pot-name">공기의 솥</div>
                         <div class="pot-count">보유: <span id="cnt-air">0</span></div>
                         <div class="pot-golem" id="golem-air">골렘 Lv.0</div>
@@ -81,7 +88,9 @@
                 </div>
 
                 <div id="cauldron-area">
-                    <div id="big-cauldron" class="fire-0"></div>
+                    <div class="big-cauldron-wrap">
+                        <div id="big-cauldron" class="pixel-big-cauldron fire-0"></div>
+                    </div>
                     <div id="selected-slots">
                         <div class="slot" data-slot="0">빈 슬롯</div>
                         <div class="slot" data-slot="1">빈 슬롯</div>
@@ -141,11 +150,11 @@
         </div>
     </div>
 
-    <!-- 모듈화된 스크립트 순서대로 로드 (캐시 무효화 쿼리 포함) -->
-    <script src="items.js?v=1.0.2"></script>
-    <script src="recipes.js?v=1.0.2"></script>
-    <script src="state.js?v=1.0.2"></script>
-    <script src="ui.js?v=1.0.2"></script>
-    <script src="main.js?v=1.0.2"></script>
+    <script src="items.js?v=1.0.3"></script>
+    <script src="recipes.js?v=1.0.3"></script>
+    <script src="state.js?v=1.0.3"></script>
+    <script src="effects.js?v=1.0.3"></script>
+    <script src="ui.js?v=1.0.3"></script>
+    <script src="main.js?v=1.0.3"></script>
 </body>
 </html>
