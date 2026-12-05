@@ -1,15 +1,23 @@
-const SAVE_KEY = "pocket_ether_workshop_save_v1";
+const SAVE_KEY = "pocket_ether_workshop_save_v2";
 
 const DEFAULT_STATE = {
     dia: 0,
-    debt: 100, // 초기 빚 100 다이아
+    debt: 100,
     inventory: { water: 0, fire: 0, earth: 0, air: 0 },
     trash: {},
     unlocked: ["water", "fire", "earth", "air"],
     fireGauge: 0,
     slots: [],
     currentCustomer: null,
-    upgrades: { golem: 0, spirit: 0, scale: 0 },
+    upgrades: {
+        golem: 0,
+        spirit: 0,
+        sylph: 0,
+        charm: 0,
+        scale: 0,
+        hourglass: 0,
+        crystal: 0
+    },
     endingsSeen: []
 };
 
@@ -29,6 +37,7 @@ function loadGame() {
         if (saved) {
             const parsed = JSON.parse(saved);
             state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+            state.upgrades = Object.assign({}, DEFAULT_STATE.upgrades, parsed.upgrades || {});
         }
     } catch (e) {
         console.error("불러오기 실패", e);
