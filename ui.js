@@ -9,17 +9,44 @@ function initGame() {
     setInterval(gameTick, 100);
 }
 
+// 터치한 좌표에서 파동 및 텍스트 효과 생성
+function spawnClickEffect(event, text, isSuccess) {
+    if (!event) return;
+    const x = event.clientX || (event.touches && event.touches[0].clientX);
+    const y = event.clientY || (event.touches && event.touches[0].clientY);
+    if (!x || !y) return;
+
+    const ripple = document.createElement("div");
+    ripple.className = `click-ripple ${isSuccess ? "" : "fail"}`;
+    ripple.style.left = `${x}px`;
+    ripple.style.top = `${y}px`;
+    document.body.appendChild(ripple);
+
+    const label = document.createElement("div");
+    label.className = `click-float-text ${isSuccess ? "" : "fail"}`;
+    label.textContent = text;
+    label.style.left = `${x}px`;
+    label.style.top = `${y}px`;
+    document.body.appendChild(label);
+
+    setTimeout(() => {
+        ripple.remove();
+        label.remove();
+    }, 650);
+}
+
 function gameTick() {
-    // 불 식음 처리
+    // 불 식음 처리 (불의 정령 효과 적용)
     if (state.fireGauge > 0) {
-        const decay = Math.max(0.2, 1.2 - (state.upgrades.spirit * 0.15));
+        const decay = Math.max(0.15, 1.1 - (state.upgrades.spirit * 0.14));
         state.fireGauge = Math.max(0, state.fireGauge - decay);
         updateFireUI();
     }
 
-    // 1초마다 꼬마 골렘 자동 채집
+    // 꼬마 골렘 자동 채집 (현자의 모래시계 레벨에 따라 주기 단축: 기본 15틱 = 1.5초)
     tickCount++;
-    if (tickCount >= 10) {
+    const interval = Math.max(4, 15 - state.upgrades.hourglass);
+    if (tickCount >= interval) {
         tickCount = 0;
         if (state.upgrades.golem > 0) {
             const elements = ["water", "fire", "earth", "air"];
@@ -57,10 +84,10 @@ function updateFireUI() {
 }
 
 function updateAllUI() {
-    // 상단 상태바
     document.getElementById("dia-count").textContent = state.dia.toLocaleString();
     document.getElementById("codex-count").textContent = state.unlocked.length;
     document.getElementById("codex-total").textContent = Object.keys(ITEMS).length;
+    document.getElementById("gather-rate-text").textContent = Math.round(getGatherChance() * 100);
 
     const debtBox = document.getElementById("debt-box");
     const debtPanel = document.getElementById("debt-panel");
@@ -78,7 +105,7 @@ function updateAllUI() {
         document.getElementById(`stock-${el}`).textContent = state.inventory[el] || 0;
     });
 
-    // 연금술 슬롯
+    // 조합장 슬롯
     for (let i = 0; i < 3; i++) {
         const slotEl = document.getElementById(`slot-${i}`);
         if (state.slots[i]) {
@@ -132,9 +159,17 @@ function updateAllUI() {
         }
     });
 
-    // 자동화 상점
-    const baseCosts = { golem: 50, spirit: 100, scale: 200 };
-    ["golem", "spirit", "scale"].forEach(type => {
+    // 공방 상점 전체 업그레이드 UI
+    const baseCosts = {
+        golem: 50,
+        spirit: 100,
+        sylph: 120,
+        charm: 80,
+        scale: 150,
+        hourglass: 250,
+        crystal: 300
+    };
+    Object.keys(baseCosts).forEach(type => {
         const lv = state.upgrades[type];
         const cost = Math.floor(baseCosts[type] * Math.pow(1.5, lv));
         document.getElementById(`lv-${type}`).textContent = lv;
