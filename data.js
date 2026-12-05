@@ -10,31 +10,31 @@ const ITEMS_DATA = {
   air: { id: 'air', name: '공기', sprite: 'air', price: 5, isTrash: false, desc: '가볍고 자유롭게 흐르는 바람.' },
 
   // 1차 조합 물질
-  warm_water: { id: 'warm_water', name: '온천수', sprite: 'liquid', price: 25, isTrash: false, desc: '물과 약불이 만나 만들어진 따뜻한 물.' },
-  steam: { id: 'steam', name: '수증기', sprite: 'air', price: 30, isTrash: false, desc: '물이 중불에 끓어오르며 피어난 증기.' },
+  warm_water: { id: 'warm_water', name: '온천수', sprite: 'liquid', price: 25, isTrash: false, desc: '물과 불, 약불이 만나 만들어진 따뜻한 물.' },
+  steam: { id: 'steam', name: '수증기', sprite: 'air', price: 30, isTrash: false, desc: '물이 불과 함께 중불에 끓어오르며 피어난 증기.' },
   mud: { id: 'mud', name: '진흙', sprite: 'earth', price: 25, isTrash: false, desc: '흙과 물이 섞여 부드러워진 덩어리.' },
   dust: { id: 'dust', name: '모래바람', sprite: 'air', price: 25, isTrash: false, desc: '마른 흙이 공기와 만나 흩날리는 모래.' },
-  lava: { id: 'lava', name: '용암', sprite: 'fire', price: 45, isTrash: false, desc: '흙이 강불에 녹아내린 뜨거운 액체.' },
+  lava: { id: 'lava', name: '용암', sprite: 'fire', price: 45, isTrash: false, desc: '흙이 불과 함께 강불에 녹아내린 뜨거운 액체.' },
   cloud: { id: 'cloud', name: '구름', sprite: 'air', price: 30, isTrash: false, desc: '물방울과 공기가 하늘에서 뭉친 덩어리.' },
-  ember: { id: 'ember', name: '불씨', sprite: 'fire', price: 30, isTrash: false, desc: '공기를 머금어 꺼지지 않는 뜨거운 불씨.' },
+  ember: { id: 'ember', name: '불씨', sprite: 'fire', price: 30, isTrash: false, desc: '공기를 머금어 꺼지지 않는 약불로 만든 불씨.' },
 
   // 2차 조합 물질
   brick: { id: 'brick', name: '벽돌', sprite: 'earth', price: 80, isTrash: false, desc: '진흙을 강불에 단단하게 구워낸 건축 자재.' },
   stone: { id: 'stone', name: '암석', sprite: 'stone', price: 90, isTrash: false, desc: '용암이 물과 만나 식으면서 굳어진 단단한 돌.' },
   obsidian: { id: 'obsidian', name: '흑요석', sprite: 'darkstone', price: 140, isTrash: false, desc: '용암이 식으면서 만들어진 칠흑 같은 유리질 광물.' },
   glass: { id: 'glass', name: '유리', sprite: 'diamond', price: 110, isTrash: false, desc: '모래바람을 강불에 녹여 만든 투명한 결정.' },
-  rain: { id: 'rain', name: '빗물', sprite: 'water', price: 75, isTrash: false, desc: '구름이 차가워져 내리는 순수한 물방울.' },
-  swamp: { id: 'swamp', name: '비옥한 토양', sprite: 'earth', price: 120, isTrash: false, desc: '진흙과 빗물이 어우러져 생명이 자라기 좋은 땅.' },
+  rain: { id: 'rain', name: '빗물', sprite: 'water', price: 75, isTrash: false, desc: '구름이 공기와 만나 차가워져 내리는 순수한 물방울.' },
+  swamp: { id: 'swamp', name: '비옥한 토양', sprite: 'earth', price: 120, isTrash: false, desc: '진흙과 빗물이 어우러져 생명의 기운이 넘치는 땅.' },
 
   // 3차 조합 물질
-  moss: { id: 'moss', name: '이끼', sprite: 'plant', price: 220, isTrash: false, desc: '비옥한 토양과 물에서 피어난 푸른 식물.' },
-  herb: { id: 'herb', name: '약초', sprite: 'plant', price: 350, isTrash: false, desc: '이끼가 온천수와 햇살 기운을 받아 자란 귀한 풀.' },
-  metal: { id: 'metal', name: '철괴', sprite: 'metal', price: 400, isTrash: false, desc: '암석을 강불로 제련하여 추출한 단단한 금속.' },
+  moss: { id: 'moss', name: '이끼', sprite: 'plant', price: 220, isTrash: false, desc: '비옥한 토양과 물에서 약불로 피어난 푸른 식물.' },
+  herb: { id: 'herb', name: '약초', sprite: 'plant', price: 350, isTrash: false, desc: '이끼가 온천수와 약불을 받아 자란 귀한 풀.' },
+  metal: { id: 'metal', name: '철괴', sprite: 'metal', price: 400, isTrash: false, desc: '암석을 불과 함께 강불로 제련하여 추출한 단단한 금속.' },
   potion_heal: { id: 'potion_heal', name: '회복 물약', sprite: 'liquid', price: 650, isTrash: false, desc: '약초와 온천수를 약불로 달여낸 치유의 영약.' },
   crystal: { id: 'crystal', name: '마력 수정', sprite: 'magic', price: 900, isTrash: false, desc: '유리와 불씨가 중불에서 공명하여 탄생한 결정.' },
 
   // 4차 고급 물질 및 엔딩 물질
-  aether: { id: 'aether', name: '순수 에테르', sprite: 'magic', price: 2500, isTrash: false, desc: '마력 수정과 수증기, 공기가 융합된 제5원소.' },
+  aether: { id: 'aether', name: '순수 에테르', sprite: 'magic', price: 2500, isTrash: false, desc: '마력 수정과 수증기, 공기가 중불로 융합된 제5원소.' },
   gold: { id: 'gold', name: '황금괴', sprite: 'metal', price: 5000, isTrash: false, desc: '철괴와 마력 수정을 강불로 연성한 찬란한 황금.' },
   philosopher_stone: {
     id: 'philosopher_stone',
