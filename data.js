@@ -29,7 +29,7 @@ const ITEMS = {
     darkstone: { name: "어둠의 돌", canCraft: false, desc: "[없음(꺼짐)] 흑요석 + 연기 + 거석" }
 };
 
-// fire: 배열에 포함된 화력이면 모두 성공 (비어있으면 화력 무관 전부 성공!)
+// fire: 배열에 포함된 화력이면 성공 (빈 배열 [] 이면 화력 무관 전부 성공)
 const RECIPES = [
     { req: ["fire", "water"], fire: [], result: "steam" },
     { req: ["earth", "water"], fire: [], result: "mud" },
