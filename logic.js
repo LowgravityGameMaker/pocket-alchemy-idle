@@ -9,33 +9,43 @@ function getFireLevelName(lv) {
     return ["꺼짐 (없음)", "약불", "중불", "강불"][lv];
 }
 
+function getGatherChance() {
+    return Math.min(0.85, 0.10 + (state.upgrades.charm * 0.03));
+}
+
 function addItem(key, amount) {
     state.inventory[key] = (state.inventory[key] || 0) + amount;
 }
 
-// 원소 채집 (10% 확률)
-function gatherElement(type) {
+// 원소 채집
+function gatherElement(type, event) {
     const logEl = document.getElementById("gather-log");
-    if (Math.random() < 0.10) {
+    const chance = getGatherChance();
+
+    if (Math.random() < chance) {
         addItem(type, 1);
-        logEl.textContent = `성공! [${ITEMS[type].name}] 원소를 1개 획득했습니다.`;
+        logEl.textContent = `채집 성공! [${ITEMS[type].name}] 원소를 1개 얻었습니다.`;
+        spawnClickEffect(event, `+1 ${ITEMS[type].name}`, true);
         saveGame();
     } else {
-        logEl.textContent = `아쉽습니다. 솥에서 아무것도 건지지 못했습니다.`;
+        logEl.textContent = `솥에서 아무것도 건지지 못했습니다.`;
+        spawnClickEffect(event, "실패", false);
     }
     updateAllUI();
 }
 
-// 풀무질
-function stokeFire() {
-    state.fireGauge = Math.min(100, state.fireGauge + 18);
+// 풀무질 (바람의 실프 레벨 반영)
+function stokeFire(event) {
+    const boost = 18 + (state.upgrades.sylph * 4);
+    state.fireGauge = Math.min(100, state.fireGauge + boost);
+    spawnClickEffect(event, "화력 상승", true);
     updateFireUI();
 }
 
 // 솥 슬롯에 재료 투입
 function addToSlot(itemKey) {
     if (state.slots.length >= 3) {
-        document.getElementById("craft-log").textContent = "대연금술 솥이 가득 찼습니다. (최대 3개)";
+        document.getElementById("craft-log").textContent = "조합장 솥이 가득 찼습니다. (최대 3개)";
         return;
     }
     if ((state.inventory[itemKey] || 0) <= 0) return;
@@ -56,10 +66,11 @@ function removeSlot(index) {
 }
 
 // 연금술 조합 실행
-function brewItems() {
+function brewItems(event) {
     const logEl = document.getElementById("craft-log");
     if (state.slots.length < 2) {
         logEl.textContent = "최소 2개 이상의 재료를 넣어야 조합할 수 있습니다.";
+        spawnClickEffect(event, "재료 부족", false);
         return;
     }
 
@@ -68,25 +79,33 @@ function brewItems() {
     state.slots = [];
 
     const matched = RECIPES.find(r => {
-        if (r.fire !== currentFire) return false;
+        if (r.fire.length > 0 && !r.fire.includes(currentFire)) return false;
         if (r.req.length !== sortedInput.length) return false;
         return r.req.every((val, idx) => val === sortedInput[idx]);
     });
 
     if (matched) {
         const resKey = matched.result;
-        addItem(resKey, 1);
+        // 마력 증폭 수정구 효과: 2배 연성 판정
+        const doubleChance = state.upgrades.crystal * 0.05;
+        const amount = (Math.random() < doubleChance) ? 2 : 1;
+
+        addItem(resKey, amount);
         if (!state.unlocked.includes(resKey)) {
             state.unlocked.push(resKey);
         }
-        logEl.textContent = `연성 성공! [${ITEMS[resKey].name}] 물질을 만들어냈습니다!`;
+
+        const bonusText = amount === 2 ? " (대성공 2배!)" : "";
+        logEl.textContent = `연성 성공! [${ITEMS[resKey].name}] ${amount}개를 만들어냈습니다.${bonusText}`;
+        spawnClickEffect(event, `+${amount} ${ITEMS[resKey].name}`, true);
         checkEndings(resKey);
     } else {
         const adj = TRASH_ADJ[Math.floor(Math.random() * TRASH_ADJ.length)];
         const noun = TRASH_NOUN[Math.floor(Math.random() * TRASH_NOUN.length)];
         const trashName = `${adj} ${noun}`;
         state.trash[trashName] = (state.trash[trashName] || 0) + 1;
-        logEl.textContent = `연성 실패... 솥에서 [${trashName}]이(가) 나왔습니다. (조합 불가)`;
+        logEl.textContent = `반응 실패... 솥 바닥에 [${trashName}]이(가) 남았습니다. (조합 불가)`;
+        spawnClickEffect(event, "연성 실패", false);
     }
 
     saveGame();
@@ -95,13 +114,13 @@ function brewItems() {
 
 // 손님 생성
 function spawnCustomer() {
-    const available = CUSTOMERS.filter(c => state.unlocked.includes(c.req) || ["steam", "mud"].includes(c.req));
+    const available = CUSTOMERS.filter(c => state.unlocked.includes(c.req) || ["steam", "mud", "rain"].includes(c.req));
     const pick = available[Math.floor(Math.random() * available.length)];
     state.currentCustomer = pick;
 }
 
 // 손님에게 물건 대령
-function deliverOrder() {
+function deliverOrder(event) {
     const cust = state.currentCustomer;
     if (!cust) return;
 
@@ -110,19 +129,22 @@ function deliverOrder() {
         const bonus = 1 + (state.upgrades.scale * 0.25);
         const earned = Math.floor(cust.reward * bonus);
         state.dia += earned;
+        spawnClickEffect(event, `+${earned} 다이아`, true);
         checkEndings();
         spawnCustomer();
         saveGame();
         updateAllUI();
     } else {
+        spawnClickEffect(event, "물건 부족", false);
         alert(`[${ITEMS[cust.req].name}] 물질이 부족합니다!`);
     }
 }
 
 // 빚 갚기
-function payDebt() {
+function payDebt(event) {
     if (state.debt <= 0) return;
     if (state.dia <= 0) {
+        spawnClickEffect(event, "다이아 부족", false);
         alert("보유한 다이아가 없습니다.");
         return;
     }
@@ -130,6 +152,7 @@ function payDebt() {
     const payAmount = Math.min(state.debt, state.dia);
     state.dia -= payAmount;
     state.debt -= payAmount;
+    spawnClickEffect(event, `-${payAmount} 빚 상환`, true);
 
     if (state.debt === 0) {
         alert("축하합니다! 개업 빚 100 다이아를 모두 청산했습니다!");
@@ -138,18 +161,28 @@ function payDebt() {
     updateAllUI();
 }
 
-// 자동화 정령/골렘 구매
-function buyUpgrade(type) {
-    const baseCosts = { golem: 50, spirit: 100, scale: 200 };
+// 상점 업그레이드 구매
+function buyUpgrade(type, event) {
+    const baseCosts = {
+        golem: 50,
+        spirit: 100,
+        sylph: 120,
+        charm: 80,
+        scale: 150,
+        hourglass: 250,
+        crystal: 300
+    };
     const lv = state.upgrades[type];
     const cost = Math.floor(baseCosts[type] * Math.pow(1.5, lv));
 
     if (state.dia >= cost) {
         state.dia -= cost;
         state.upgrades[type]++;
+        spawnClickEffect(event, "구매 완료", true);
         saveGame();
         updateAllUI();
     } else {
+        spawnClickEffect(event, "다이아 부족", false);
         alert("다이아가 부족합니다!");
     }
 }
